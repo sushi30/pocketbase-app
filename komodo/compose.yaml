@@ -1,0 +1,22 @@
+services:
+  todo:
+    image: "${TODO_IMAGE:?TODO_IMAGE is required}"
+    restart: unless-stopped
+    volumes:
+      - todo-data:/pb_data
+    networks:
+      - traefik-proxy
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: "${TRAEFIK_NETWORK:-edge-apps}"
+      traefik.http.routers.pocketbase-todo.rule: "Host(`${TODO_HOST:?TODO_HOST is required}`)"
+      traefik.http.routers.pocketbase-todo.entrypoints: edge
+      traefik.http.services.pocketbase-todo.loadbalancer.server.port: "8090"
+
+volumes:
+  todo-data:
+
+networks:
+  traefik-proxy:
+    external: true
+    name: "${TRAEFIK_NETWORK:-edge-apps}"
